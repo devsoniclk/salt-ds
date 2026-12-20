@@ -166,6 +166,45 @@ describe("GIVEN a AdapterDayjs", () => {
     ]);
   });
 
+  it("SHOULD reject a date whose day is out of range for the month", () => {
+    const result = adapter.parse("31 Nov 2023", "DD MMM YYYY");
+    expect(adapter.isValid(result.date)).toBe(false);
+    expect(result.errors).toEqual([
+      {
+        message: "not a valid date",
+        type: DateDetailError.INVALID_DATE,
+      },
+    ]);
+  });
+
+  it("SHOULD reject a date whose month is out of range", () => {
+    const result = adapter.parse("11/13/2023", "DD/MM/YYYY");
+    expect(adapter.isValid(result.date)).toBe(false);
+    expect(result.errors).toEqual([
+      {
+        message: "not a valid date",
+        type: DateDetailError.INVALID_DATE,
+      },
+    ]);
+  });
+
+  it("SHOULD reject a date with trailing characters after the format", () => {
+    const result = adapter.parse("2023-11-01extra", "YYYY-MM-DD");
+    expect(adapter.isValid(result.date)).toBe(false);
+    expect(result.errors).toEqual([
+      {
+        message: "not a valid date",
+        type: DateDetailError.INVALID_DATE,
+      },
+    ]);
+  });
+
+  it("SHOULD still parse a date at the end of a month that has that day", () => {
+    const result = adapter.parse("30 Nov 2023", "DD MMM YYYY");
+    expect(adapter.isValid(result.date)).toBe(true);
+    expect(result.date.format("YYYY-MM-DD")).toBe("2023-11-30");
+  });
+
   it("SHOULD compare two Dayjs dates correctly", () => {
     const dateA = dayjs("2023-11-01");
     const dateB = dayjs("2023-11-02");

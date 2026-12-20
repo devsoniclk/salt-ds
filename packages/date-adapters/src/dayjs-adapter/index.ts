@@ -239,7 +239,11 @@ export class AdapterDayjs implements SaltDateAdapter<Dayjs, string> {
    * @returns A DateDetail object containing the parsed date and any errors.
    */
   public parse(value: string, format: string): ParserResult<Dayjs> {
-    const parsedDate = this.dayjs(value?.trim(), format, this.locale, false);
+    // Strict parsing, so that an out-of-range field is reported as an invalid date instead of
+    // rolling over, as Day.js does by default: "31 Nov 2023" would otherwise become 1 Dec 2023.
+    // The other adapters reject these values, and a date input must not silently accept a
+    // different date than the one that was typed.
+    const parsedDate = this.dayjs(value?.trim(), format, this.locale, true);
     if (parsedDate.isValid()) {
       return {
         date: parsedDate,
